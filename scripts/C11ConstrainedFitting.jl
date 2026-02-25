@@ -24,11 +24,12 @@ function build_basis(r; N=N)
 end
 
 function calculate_model_E(r; x=OLS_solution)
-    # ensure scalar r
     rr = r isa AbstractVector ? r[1] : r
-
-    # explicit polynomial (AD-safe, allocation-free)
-    return x[1] + x[2]*rr + x[3]*rr^2
+    sum_E = 0.0
+    for i=0:length(x)-1
+        sum_E += x[i+1] * rr ^ i
+    end
+    return sum_E
 end
 
 model = SimplePairPotential(calculate_model_E,
